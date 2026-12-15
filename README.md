@@ -12,6 +12,7 @@ Integrantes
 Marta Nzau Mabaia Suami  
 Abílio Mateus de Aragão 
 Paulo Ginga Anónio da Rosa 
+Gabriel Venício Tomás Escutelo
 
 Documentação
 Processo de Trabalho (processo.md)
