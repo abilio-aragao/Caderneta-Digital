@@ -24,12 +24,12 @@ Criar estrutura inicial de pastas do projecto
 
 Abílio
 - O que fiz:
-- O que vou fazer:
+- O que vou fazer: Criar a estrutura dos registos da sprints
 - Impedimentos:
 
 Marta
 - O que fiz:
-- O que vou fazer:
+- O que vou fazer: Criar a pasta frontend e backend
 - Impedimentos:
 
 Paulo
@@ -39,7 +39,7 @@ Paulo
 
 Gabriel:
 - O que fiz:
-- O que vou fazer:
+- O que vou fazer: Criar a pasta docs
 - Impedimentos:
 
 ## 5. Retrospectiva
