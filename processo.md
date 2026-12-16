@@ -47,6 +47,9 @@ A equipa organiza-se segundo as três responsabilidades (accountabilities) defin
 * **Paulo da Rosa — Developers**
   * **Tarefas no projecto:** Planear e executar o trabalho de desenvolvimento, testes e criação do incremento.
 
+* **Garbriel Escutelo — Developers**
+  * **Tarefas no projecto:** Planear e executar o trabalho de desenvolvimento, testes e criação do incremento.
+
 **Nota sobre os Developers:** Embora as responsabilidades de Product Owner e Scrum Master sejam atribuídas a membros específicos, os três integrantes do grupo fazem parte dos Developers e participam activamente no desenvolvimento, testes e entrega do produto. A atribuição de uma responsabilidade principal não limita a colaboração dos restantes membros nas actividades de desenvolvimento.
 
 ---
