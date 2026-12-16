@@ -26,7 +26,7 @@ describe('Autenticação de utilizadores', () => {
             nome: 'João',
             email: 'joao@gmail.com',
             password_hash: passwordHash,
-            perfil: 'COORDENADOR_TURNO',
+            perfil: 'COORDENADOR_DE_TURNO',
             ativo: true
         });
 
@@ -40,7 +40,7 @@ describe('Autenticação de utilizadores', () => {
         expect(response.status).toBe(200);
         expect(response.body.status).toBe('success');
         expect(response.body.data.token).toBeDefined();
-        expect(response.body.data.user.perfil).toBe('COORDENADOR_TURNO');
+        expect(response.body.data.user.perfil).toBe('COORDENADOR_DE_TURNO');
     });
 
     test('Deve rejeitar um utilizador inexistente', async () => {
@@ -62,7 +62,7 @@ describe('Autenticação de utilizadores', () => {
             nome: 'João',
             email: 'joao@gmail.com',
             password_hash: passwordHash,
-            perfil: 'COORDENADOR_TURNO',
+            perfil: 'COORDENADOR_DE_TURNO',
             ativo: true
         });
 
@@ -82,7 +82,7 @@ describe('Autenticação de utilizadores', () => {
             nome: 'João',
             email: 'joao@gmail.com',
             password_hash: passwordHash,
-            perfil: 'COORDENADOR_TURNO',
+            perfil: 'COORDENADOR_DE_TURNO',
             ativo: false
         });
 

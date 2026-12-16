@@ -25,7 +25,7 @@ app.get(
 app.get(
     '/coordenador',
     authenticateToken,
-    authorizeRole('COORDENADOR_TURNO'),
+    authorizeRole('COORDENADOR_DE_TURNO'),
     (req, res) => {
         res.status(200).json({
             message: 'Acesso permitido ao coordenador.'
@@ -36,7 +36,7 @@ app.get(
 app.get(
     '/diretor',
     authenticateToken,
-    authorizeRole('DIRETOR_TURMA'),
+    authorizeRole('DIRECTOR_DE_TURMA'),
     (req, res) => {
         res.status(200).json({
             message: 'Acesso permitido ao diretor de turma.'
@@ -59,14 +59,14 @@ function generateToken(perfil) {
 describe('Middleware de autenticação JWT', () => {
 
     test('Deve permitir acesso com token válido', async () => {
-        const token = generateToken('COORDENADOR_TURNO');
+        const token = generateToken('COORDENADOR_DE_TURNO');
 
         const response = await request(app)
             .get('/protected')
             .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(200);
-        expect(response.body.user.perfil).toBe('COORDENADOR_TURNO');
+        expect(response.body.user.perfil).toBe('COORDENADOR_DE_TURNO');
     });
 
     test('Deve rejeitar acesso sem token', async () => {
@@ -86,7 +86,7 @@ describe('Middleware de autenticação JWT', () => {
 
     test('Deve rejeitar token expirado', async () => {
         const token = jwt.sign(
-            { id: '123', perfil: 'COORDENADOR_TURNO' },
+            { id: '123', perfil: 'COORDENADOR_DE_TURNO' },
             process.env.JWT_SECRET,
             { expiresIn: -1 }
         );
@@ -102,7 +102,7 @@ describe('Middleware de autenticação JWT', () => {
 describe('Middleware de autorização por perfil', () => {
 
     test('Deve permitir acesso ao coordenador', async () => {
-        const token = generateToken('COORDENADOR_TURNO');
+        const token = generateToken('COORDENADOR_DE_TURNO');
 
         const response = await request(app)
             .get('/coordenador')
@@ -112,7 +112,7 @@ describe('Middleware de autorização por perfil', () => {
     });
 
     test('Deve rejeitar diretor de turma numa rota exclusiva do coordenador', async () => {
-        const token = generateToken('DIRETOR_TURMA');
+        const token = generateToken('DIRECTOR_DE_TURMA');
 
         const response = await request(app)
             .get('/coordenador')
@@ -122,7 +122,7 @@ describe('Middleware de autorização por perfil', () => {
     });
 
     test('Deve permitir acesso ao diretor de turma', async () => {
-        const token = generateToken('DIRETOR_TURMA');
+        const token = generateToken('DIRECTOR_DE_TURMA');
 
         const response = await request(app)
             .get('/diretor')
@@ -132,7 +132,7 @@ describe('Middleware de autorização por perfil', () => {
     });
 
     test('Deve rejeitar coordenador numa rota exclusiva do diretor', async () => {
-        const token = generateToken('COORDENADOR_TURNO');
+        const token = generateToken('COORDENADOR_DE_TURNO');
 
         const response = await request(app)
             .get('/diretor')
