@@ -75,7 +75,7 @@ export async function iniciarSessao({ utilizador, palavraPasse, lembrar }) {
 export async function criarConta(dados) {
   if (MOCK) {
     await esperar(1000);
-    if (dados.email.toLowerCase() === 'existe@isptec.co.ao') {
+    if (dados.email.toLowerCase() === 'existe@exemplo.com') {
       throw new Error('Já existe uma conta com este email. Use outro email ou inicie sessão.');
     }
     return { ok: true };

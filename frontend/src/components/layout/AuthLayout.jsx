@@ -36,7 +36,7 @@ export default function AuthLayout({ titulo, subtitulo, children, rodape }) {
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-white/60">ISPTEC · Engenharia de Software I</p>
+        <p className="relative text-xs text-white/60">Disponível para qualquer escola</p>
       </aside>
 
       {/* Formulário */}

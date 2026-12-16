@@ -82,7 +82,7 @@ export default function Login() {
           label="Email ou utilizador"
           icone={faUser}
           autoComplete="username"
-          placeholder="nome@isptec.co.ao"
+          placeholder="nome@exemplo.com"
           value={valores.utilizador}
           onChange={alterar}
           erro={erros.utilizador}
