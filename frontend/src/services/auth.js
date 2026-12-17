@@ -45,28 +45,76 @@ export function terminarSessao() {
   }
 }
 
+
 /**
- * Contrato esperado (a combinar com o colega):
- * POST /auth/login  { utilizador, palavraPasse }  →  { token, utilizador: { nome, perfil } }
- * perfil: 'admin' | 'coordenador' | 'director'
+ * Contrato da API:
+ * POST /auth/login { email, password }
+ * →
+ * {
+ *   status: 'success',
+ *   message: 'Autenticação realizada com sucesso.',
+ *   data: {
+ *     token,
+ *     user: { id, nome, email, perfil }
+ *   }
+ * }
+ *
+ * Perfis recebidos da API:
+ * 'COORDENADOR_DE_TURNO' | 'DIRECTOR_DE_TURMA'
+ *
+ * Perfis utilizados pelo frontend:
+ * 'coordenador' | 'director'
  */
 export async function iniciarSessao({ utilizador, palavraPasse, lembrar }) {
   let sessao;
+
   if (MOCK) {
     await esperar(900);
+
     if (palavraPasse === 'erro') {
       throw new Error('Credenciais inválidas. Verifique o utilizador e a palavra-passe e tente novamente.');
     }
+
     // Só para pré-visualizar: "admin..." → admin, "director..." → director, o resto → coordenador.
     const nome = utilizador.trim().toLowerCase();
     const perfil = nome.startsWith('admin') ? 'admin' : nome.startsWith('director') ? 'director' : 'coordenador';
-    sessao = { token: 'mock', utilizador: { nome: utilizador.trim(), perfil } };
+
+    sessao = {
+      token: 'mock',
+      utilizador: { nome: utilizador.trim(), perfil }
+    };
+
   } else {
-    sessao = await api('/auth/login', { method: 'POST', body: { utilizador, palavraPasse } });
+    // Envia as credenciais para a API.
+    const resposta = await api('/auth/login', {
+      method: 'POST',
+      body: {
+        email: utilizador,
+        password: palavraPasse
+      }
+    });
+
+    // Converte os perfis da API para os perfis utilizados pelo frontend.
+    const perfis = {
+      COORDENADOR_DE_TURNO: 'coordenador',
+      DIRECTOR_DE_TURMA: 'director'
+    };
+
+    const dados = resposta.data;
+
+    sessao = {
+      token: dados.token,
+      utilizador: {
+        nome: dados.user.nome,
+        perfil: perfis[dados.user.perfil]
+      }
+    };
   }
+
   guardarSessao(sessao, lembrar);
   return sessao.utilizador;
 }
+
 
 /**
  * POST /auth/registo  { nome, email, perfil, palavraPasse }  →  201

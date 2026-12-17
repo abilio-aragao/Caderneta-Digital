@@ -1,55 +1,84 @@
+
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { faLock, faRightToBracket, faUser } from '@fortawesome/free-solid-svg-icons';
 import AuthLayout from '../../components/layout/AuthLayout.jsx';
 import Alerta from '../../components/ui/Alerta.jsx';
 import Botao from '../../components/ui/Botao.jsx';
 import Campo from '../../components/ui/Campo.jsx';
 import useTitulo from '../../hooks/useTitulo.js';
-import { iniciarSessao, rotaPorPerfil } from '../../services/auth.js';
+import { iniciarSessao } from '../../services/auth.js';
 
 export default function Login() {
   useTitulo('Iniciar sessão');
-  const navigate = useNavigate();
   const { state } = useLocation();
 
-  const [valores, setValores] = useState({ utilizador: '', palavraPasse: '', lembrar: false });
+  const [valores, setValores] = useState({
+    utilizador: '',
+    palavraPasse: '',
+    lembrar: false
+  });
+
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState('');
+  const [sucesso, setSucesso] = useState('');
   const [tentativas, setTentativas] = useState(0);
   const [aCarregar, setACarregar] = useState(false);
 
   function alterar(e) {
     const { name, value, type, checked } = e.target;
-    setValores((v) => ({ ...v, [name]: type === 'checkbox' ? checked : value }));
-    if (erros[name]) setErros((er) => ({ ...er, [name]: undefined }));
+
+    setValores((v) => ({
+      ...v,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+
+    if (erros[name]) {
+      setErros((er) => ({ ...er, [name]: undefined }));
+    }
   }
 
   function validar() {
     const e = {};
-    if (!valores.utilizador.trim()) e.utilizador = 'Indique o seu email ou nome de utilizador.';
-    if (!valores.palavraPasse) e.palavraPasse = 'Indique a sua palavra-passe.';
+
+    if (!valores.utilizador.trim()) {
+      e.utilizador = 'Indique o seu email ou nome de utilizador.';
+    }
+
+    if (!valores.palavraPasse) {
+      e.palavraPasse = 'Indique a sua palavra-passe.';
+    }
+
     return e;
   }
 
   async function submeter(ev) {
     ev.preventDefault();
+
     setErroGeral('');
+    setSucesso('');
+
     const e = validar();
     setErros(e);
+
     const primeiro = Object.keys(e)[0];
+
     if (primeiro) {
       document.getElementById(primeiro)?.focus();
       return;
     }
 
     setACarregar(true);
+
     try {
-      const utilizador = await iniciarSessao(valores);
-      navigate(rotaPorPerfil(utilizador.perfil), { replace: true });
+      await iniciarSessao(valores);
+
+      setSucesso('Conta verificada com sucesso!');
+
     } catch (err) {
-      setErroGeral(err.message);
+      setErroGeral('Entrada inválida!');
       setTentativas((t) => t + 1);
+
     } finally {
       setACarregar(false);
     }
@@ -62,15 +91,26 @@ export default function Login() {
       rodape={
         <>
           Ainda não tem conta?{' '}
-          <Link to="/registo" className="font-semibold text-ouro-texto underline-offset-4 hover:underline">
+          <Link
+            to="/registo"
+            className="font-semibold text-ouro-texto underline-offset-4 hover:underline"
+          >
             Criar conta
           </Link>
         </>
       }
     >
-      {state?.mensagem && <Alerta tipo="sucesso" className="mb-5">{state.mensagem}</Alerta>}
+      {(sucesso || state?.mensagem) && (
+        <Alerta tipo="sucesso" className="mb-5">
+          {sucesso || state.mensagem}
+        </Alerta>
+      )}
+
       {erroGeral && (
-        <Alerta key={tentativas} className="animate-shake mb-5">
+        <Alerta
+          key={tentativas}
+          className="animate-shake mb-5"
+        >
           {erroGeral}
         </Alerta>
       )}
@@ -87,6 +127,7 @@ export default function Login() {
           onChange={alterar}
           erro={erros.utilizador}
         />
+
         <Campo
           id="palavraPasse"
           name="palavraPasse"
@@ -111,7 +152,12 @@ export default function Login() {
           Manter sessão iniciada
         </label>
 
-        <Botao type="submit" aCarregar={aCarregar} icone={faRightToBracket} className="w-full py-3">
+        <Botao
+          type="submit"
+          aCarregar={aCarregar}
+          icone={faRightToBracket}
+          className="w-full py-3"
+        >
           {aCarregar ? 'A entrar…' : 'Entrar'}
         </Botao>
       </form>
@@ -122,3 +168,4 @@ export default function Login() {
     </AuthLayout>
   );
 }
+
