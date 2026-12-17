@@ -1,11 +1,12 @@
-
 # Documentação da API — Caderneta Digital
 
 ## 1. Introdução
 
 Este documento descreve os endpoints disponibilizados pela API da aplicação Caderneta Digital.
 
-A API é responsável por processar os pedidos do frontend, realizar a autenticação dos utilizadores e permitir, futuramente, o acesso aos diferentes recursos da aplicação.
+A API é responsável por processar os pedidos do frontend, autenticar os utilizadores, controlar permissões e gerir os recursos da aplicação.
+
+Actualmente, encontram-se implementados os módulos de autenticação e gestão de alunos.
 
 ## 2. Tecnologias utilizadas
 
@@ -14,6 +15,7 @@ A API é responsável por processar os pedidos do frontend, realizar a autentica
 - PostgreSQL
 - JSON Web Token (JWT)
 - bcrypt
+- pg
 
 ## 3. Configuração geral
 
@@ -35,8 +37,6 @@ Content-Type: application/json
 
 ### 4.1. Verificar estado da API
 
-Verifica se o servidor da API está operacional.
-
 - **Método:** GET
 - **Endpoint:** `/api/health`
 - **Autenticação:** Não necessária.
@@ -52,7 +52,7 @@ Verifica se o servidor da API está operacional.
 
 ### 4.2. Autenticar utilizador (Login)
 
-Permite que um utilizador autenticado aceda à aplicação através do seu email e palavra-passe.
+Permite autenticar um utilizador através do email e da palavra-passe.
 
 - **Método:** POST
 - **Endpoint:** `/api/auth/login`
@@ -79,13 +79,95 @@ Permite que um utilizador autenticado aceda à aplicação através do seu email
       "id": "uuid-do-utilizador",
       "nome": "João Silva",
       "email": "utilizador@exemplo.com",
-      "perfil": "COORDENADOR_TURNO"
+      "perfil": "COORDENADOR_DE_TURNO"
     }
   }
 }
 ```
 
-O token JWT deve ser guardado pelo frontend e enviado nos pedidos que exigem autenticação.
+O token JWT deve ser enviado pelo frontend nos pedidos protegidos.
+
+### 4.3. Listar alunos
+
+Permite consultar os alunos activos registados na aplicação.
+
+- **Método:** GET
+- **Endpoint:** `/api/alunos`
+- **Autenticação:** Obrigatória.
+- **Perfis autorizados:** Coordenador de turno e director de turma.
+
+### 4.4. Consultar aluno por identificador
+
+Permite consultar os dados de um aluno específico.
+
+- **Método:** GET
+- **Endpoint:** `/api/alunos/:id`
+- **Autenticação:** Obrigatória.
+- **Perfis autorizados:** Coordenador de turno e director de turma.
+
+### 4.5. Consultar alunos por turma
+
+Permite consultar os alunos pertencentes a uma determinada turma.
+
+- **Método:** GET
+- **Endpoint:** `/api/alunos/turma/:turmaId`
+- **Autenticação:** Obrigatória.
+- **Perfis autorizados:** Coordenador de turno e director de turma.
+
+### 4.6. Cadastrar aluno
+
+Permite registar um novo aluno e associá-lo a uma turma existente.
+
+- **Método:** POST
+- **Endpoint:** `/api/alunos`
+- **Autenticação:** Obrigatória.
+- **Perfil autorizado:** Coordenador de turno.
+
+**Corpo do pedido:**
+
+```json
+{
+  "numero_processo": "20260001",
+  "nome_completo": "João Manuel",
+  "data_nascimento": "2008-05-15",
+  "sexo": "Masculino",
+  "turma_id": 1
+}
+```
+
+O número de processo deve ser único e a turma indicada deve existir e estar activa.
+
+### 4.7. Actualizar aluno
+
+Permite actualizar os dados de um aluno registado.
+
+- **Método:** PUT
+- **Endpoint:** `/api/alunos/:id`
+- **Autenticação:** Obrigatória.
+- **Perfil autorizado:** Coordenador de turno.
+
+**Corpo do pedido:**
+
+```json
+{
+  "numero_processo": "20260001",
+  "nome_completo": "João Manuel Actualizado",
+  "data_nascimento": "2008-05-15",
+  "sexo": "Masculino",
+  "turma_id": 1
+}
+```
+
+### 4.8. Eliminar aluno
+
+Permite efectuar a eliminação lógica de um aluno.
+
+- **Método:** DELETE
+- **Endpoint:** `/api/alunos/:id`
+- **Autenticação:** Obrigatória.
+- **Perfil autorizado:** Coordenador de turno.
+
+A eliminação lógica actualiza o campo `deleted_at`, mantendo o registo na base de dados. Os alunos eliminados deixam de aparecer nas consultas normais.
 
 ## 5. Perfis de utilizador
 
@@ -93,14 +175,14 @@ A aplicação prevê dois perfis de acesso:
 
 | Perfil | Descrição |
 |---|---|
-| `COORDENADOR_TURNO` | Utilizador responsável pela coordenação e gestão das actividades previstas para o seu perfil. |
-| `DIRETOR_TURMA` | Utilizador responsável pelas operações atribuídas ao diretor de turma, incluindo a actualização das medidas aplicadas aos alunos. |
+| `COORDENADOR_DE_TURNO` | Responsável pela gestão dos recursos e operações atribuídos à coordenação. |
+| `DIRECTOR_DE_TURMA` | Responsável pelas operações atribuídas ao director de turma, incluindo a consulta de informações e a actualização das medidas aplicadas aos alunos. |
 
-A autorização dos pedidos protegidos será feita com base no perfil do utilizador.
+No módulo de alunos, o coordenador pode cadastrar, consultar, actualizar e eliminar registos. O director de turma pode consultar os alunos, mas não gerir os seus registos.
 
 ## 6. Autenticação dos pedidos
 
-Os endpoints protegidos deverão receber o token JWT no cabeçalho `Authorization`.
+Os endpoints protegidos recebem o token JWT no cabeçalho `Authorization`.
 
 **Exemplo:**
 
@@ -108,25 +190,18 @@ Os endpoints protegidos deverão receber o token JWT no cabeçalho `Authorizatio
 Authorization: Bearer JWT_TOKEN
 ```
 
-O servidor verifica a validade do token antes de permitir o acesso ao recurso solicitado.
+O middleware de autenticação verifica a validade do token antes de permitir o acesso ao recurso solicitado.
 
 ## 7. Respostas de erro
 
 | Código HTTP | Significado | Situação |
 |---|---|---|
-| 400 | Bad Request | Dados obrigatórios em falta ou email inválido. |
+| 400 | Bad Request | Dados obrigatórios em falta ou inválidos. |
 | 401 | Unauthorized | Credenciais inválidas ou token ausente, inválido ou expirado. |
 | 403 | Forbidden | Utilizador autenticado sem permissão para aceder ao recurso. |
-| 500 | Internal Server Error | Erro interno do servidor ou falha no acesso à base de dados. |
-
-**Exemplo de erro — 400**
-
-```json
-{
-  "status": "error",
-  "message": "O email fornecido é inválido."
-}
-```
+| 404 | Not Found | Recurso não encontrado ou inactivo. |
+| 409 | Conflict | Conflito com um registo existente, como número de processo duplicado. |
+| 500 | Internal Server Error | Erro interno do servidor. |
 
 **Exemplo de erro — 401**
 
@@ -145,8 +220,8 @@ A API implementa as seguintes medidas:
 - Autenticação baseada em JWT.
 - Validação dos dados recebidos no login.
 - Verificação do estado activo da conta.
-- Middleware para verificar a autenticação.
-- Middleware para controlar o acesso por perfil.
+- Middleware de autenticação.
+- Middleware de autorização por perfil.
 - Limitação do número de pedidos.
 - Utilização de variáveis de ambiente para configurações sensíveis.
 
@@ -163,10 +238,15 @@ O token JWT tem uma validade de uma hora.
 | Geração de token JWT | Implementada |
 | Middleware de autenticação | Implementado |
 | Middleware de autorização por perfil | Implementado |
-| Testes automatizados de autenticação | Implementados |
-| Integração com PostgreSQL real | Pendente |
-| Endpoints dos restantes módulos | Por desenvolver |
+| Testes automatizados de autenticação e middleware | Implementados |
+| Ligação ao PostgreSQL | Testada manualmente |
+| Cadastro de alunos | Implementado e testado manualmente |
+| Consulta de alunos | Implementada e testada manualmente |
+| Actualização de alunos | Implementada e testada manualmente |
+| Eliminação lógica de alunos | Implementada e testada manualmente |
+| Testes automatizados da API de alunos | Pendentes |
+| Restantes módulos da aplicação | Por desenvolver |
 
 ## 10. Observação
 
-A documentação será actualizada à medida que novos endpoints e funcionalidades forem desenvolvidos.
+A documentação será actualizada à medida que novos endpoints e funcionalidades forem desenvolvidos. Os exemplos de pedidos e respostas apresentados neste documento servem de referência para a integração com o frontend.
