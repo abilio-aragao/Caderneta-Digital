@@ -1,9 +1,9 @@
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const authRoutes = require('./routes/auth.routes');
+const alunoRoutes = require('./routes/aluno.routes');
 
 const app = express();
 
@@ -34,5 +34,8 @@ app.get('/api/health', (req, res) => {
 
 //Rota para autenticar usuario
 app.use('/api/auth', authRoutes);
+
+//rota para gestao de alunos
+app.use('/api/alunos', alunoRoutes);
 
 module.exports = app;
